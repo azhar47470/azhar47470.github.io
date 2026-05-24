@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Muhammad Azhar - CS student from Pakistan building practical projects in C++, Python, and problem solving.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:title" content="Muhammad Azhar | CS Student & Developer">
+<meta property="og:type" content="website">
+<title>Muhammad Azhar | CS Student & Developer</title>
+<style>
+/* ─── COLOR THEORY ───────────────────────────────────────
+   Base:    Deep navy  #05070f  (near black with blue undertone)
+   Primary: Cyan       #67e8f9  (main accent — 185° on wheel)
+   Second:  Violet     #a78bfa  (split complementary — 260°)
+   Third:   Emerald    #34d399  (analogous bridge — 160°)
+   These three form a triadic-adjacent harmony:
+   cool, premium, techy — never clashing.
+────────────────────────────────────────────────────────── */
+:root{
+  --bg:        #05070f;
+  --bg2:       #080c18;
+  --bg3:       #0c1220;
+  --ink:       #f0f6ff;
+  --dim:       rgba(240,246,255,.65);
+  --faint:     rgba(240,246,255,.38);
+  --line:      rgba(240,246,255,.1);
+  --line2:     rgba(240,246,255,.18);
+  --cyan:      #67e8f9;
+  --cyan-dim:  rgba(103,232,249,.12);
+  --cyan-glow: rgba(103,232,249,.35);
+  --violet:    #a78bfa;
+  --violet-dim:rgba(167,139,250,.12);
+  --emerald:   #34d399;
+  --em-dim:    rgba(52,211,153,.1);
+  --max:       1240px;
+  --nav:       80px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
+  overflow-x:hidden;
+  text-rendering:geometricPrecision;
+  -webkit-font-smoothing:antialiased;
+}
+body.locked{overflow:hidden}
+::selection{background:rgba(103,232,249,.25)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+
+/* ─── SCROLL PROGRESS BAR ─────────────────────────────── */
+#spbar{
+  position:fixed;top:0;left:0;height:2px;width:0%;z-index:300;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--emerald));
+  box-shadow:0 0 12px var(--cyan-glow);
+  transition:width .1s linear;
+}
+
+/* ─── LOADER ──────────────────────────────────────────── */
+.loader{
+  position:fixed;inset:0;z-index:280;
+  display:grid;place-items:center;
+  background:var(--bg);
+  transition:opacity .8s ease,visibility .8s ease;
+}
+.loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{width:min(400px,calc(100vw - 48px))}
+.loader-label{
+  display:flex;justify-content:space-between;
+  font-size:11px;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:16px;
+}
+.loader-track{height:1px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.loader-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--emerald));
+  box-shadow:0 0 20px var(--cyan-glow);
+  transition:width .08s linear;
+}
+
+/* ─── CANVAS WORLD ─────────────────────────────────────── */
+#world{position:fixed;inset:0;z-index:-3}
+#monolith{width:100%;height:100%;display:block}
+.grain{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+}
+
+/* ─── CURSOR ───────────────────────────────────────────── */
+#cur{
+  position:fixed;left:0;top:0;z-index:250;
+  width:16px;height:16px;
+  border:1.5px solid rgba(103,232,249,.6);
+  border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s,border-color .2s,opacity .2s;
+  mix-blend-mode:screen;
+}
+#cur.hot{width:44px;height:44px;background:rgba(103,232,249,.07);border-color:rgba(240,246,255,.7)}
+@media(hover:none),(pointer:coarse){#cur{display:none}}
+
+/* ─── HEADER ───────────────────────────────────────────── */
+header{
+  position:fixed;inset:0 0 auto;z-index:120;
+  border-bottom:1px solid transparent;
+  transition:background .3s,border-color .3s,backdrop-filter .3s;
+}
+header.scrolled{
+  background:rgba(5,7,15,.7);
+  border-bottom-color:rgba(103,232,249,.08);
+  backdrop-filter:blur(20px);
+}
+.nav{
+  width:min(var(--max),calc(100% - 44px));
+  height:var(--nav);margin:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{display:inline-flex;align-items:center;gap:12px}
+.brand-mark{
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  border:1px solid rgba(103,232,249,.4);
+  background:linear-gradient(145deg,rgba(103,232,249,.15),rgba(167,139,250,.08));
+  color:var(--cyan);font-weight:900;font-size:13px;letter-spacing:.05em;
+}
+.brand-text strong{font-size:12px;letter-spacing:.2em;color:var(--ink)}
+.brand-text small{display:block;font-size:10px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:2px}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{
+  color:var(--dim);text-transform:uppercase;letter-spacing:.15em;
+  font-size:11px;font-weight:700;padding:10px 11px;
+  border:1px solid transparent;
+  transition:color .2s,border-color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--ink);border-color:var(--line2);background:rgba(240,246,255,.04)}
+.nav-links .gh{
+  color:var(--bg);background:var(--cyan);border-color:transparent;
+  transition:box-shadow .2s,transform .2s;
+}
+.nav-links .gh:hover{box-shadow:0 0 20px var(--cyan-glow);transform:translateY(-1px)}
+.nav-tools{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:40px;height:40px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(240,246,255,.03);
+  color:var(--ink);transition:all .2s;
+}
+.icon-btn:hover{border-color:rgba(103,232,249,.4);background:var(--cyan-dim);transform:translateY(-1px)}
+.hamburger{display:none}
+.hamburger span{width:16px;height:1px;background:var(--ink);display:block;margin:3px 0;transition:all .3s}
+.mobile-drawer{
+  position:fixed;inset:var(--nav) 0 auto;z-index:110;
+  display:none;padding:16px 20px 22px;
+  background:rgba(5,7,15,.96);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px);
+}
+.mobile-drawer.open{display:grid}
+.menu-link{
+  display:flex;justify-content:space-between;
+  border-bottom:1px solid var(--line);padding:15px 0;
+  color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;
+  transition:color .2s;
+}
+.menu-link:hover{color:var(--cyan)}
+
+/* ─── SIDE RAIL ─────────────────────────────────────────── */
+.rail{
+  position:fixed;left:22px;top:50%;z-index:90;
+  transform:translateY(-50%);display:grid;gap:10px;
+}
+.rail button{
+  width:32px;height:18px;display:flex;align-items:center;
+  border:0;background:transparent;padding:0;
+}
+.rail button::before{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:rgba(240,246,255,.22);
+  transition:width .25s,border-radius .25s,background .25s,box-shadow .25s;
+}
+.rail button.active::before{
+  width:26px;border-radius:20px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  box-shadow:0 0 16px var(--cyan-glow);
+}
+@media(max-width:1120px){.rail{display:none}}
+
+/* ─── LAYOUT ───────────────────────────────────────────── */
+.section{
+  min-height:100vh;display:grid;align-items:center;
+  padding:calc(var(--nav) + 60px) 0 80px;
+  scroll-margin-top:var(--nav);
+}
+.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
+
+/* ─── ANIMATION SYSTEM ─────────────────────────────────── */
+/* Base reveal — fade up */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:translateY(0)}
+/* Slide from left */
+.rv-l{opacity:0;transform:translateX(-60px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.rv-l.in{opacity:1;transform:translateX(0)}
+/* Slide from right */
+.rv-r{opacity:0;transform:translateX(60px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.rv-r.in{opacity:1;transform:translateX(0)}
+/* Scale up */
+.rv-s{opacity:0;transform:scale(.92);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.rv-s.in{opacity:1;transform:scale(1)}
+/* Stagger delays */
+.d1{transition-delay:.1s}.d2{transition-delay:.18s}.d3{transition-delay:.26s}
+.d4{transition-delay:.34s}.d5{transition-delay:.42s}.d6{transition-delay:.5s}
+.d7{transition-delay:.58s}.d8{transition-delay:.66s}
+
+/* ─── HERO ──────────────────────────────────────────────── */
+.hero-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) 380px;
+  align-items:end;min-height:calc(100vh - var(--nav) - 120px);gap:40px;
+}
+.eyebrow{
+  margin:0 0 20px;color:var(--cyan);
+  font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+}
+h1{
+  font-size:clamp(56px,9vw,128px);line-height:.86;
+  letter-spacing:-.055em;text-transform:uppercase;margin:0 0 28px;
+}
+.stroke{color:transparent;-webkit-text-stroke:1px rgba(167,139,250,.7)}
+.lead{
+  max-width:620px;margin:0 0 36px;
+  color:var(--dim);font-size:clamp(16px,1.5vw,20px);line-height:1.7;
+}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0 22px;border:1px solid var(--line2);
+  background:rgba(240,246,255,.04);color:var(--ink);
+  text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.16em;
+  position:relative;overflow:hidden;
+  transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;
+}
+.btn::after{
+  content:"";position:absolute;top:-60%;bottom:-60%;left:-45%;width:38%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+  transform:skewX(-18deg);transition:left .55s;
+}
+.btn:hover{transform:translateY(-3px);border-color:var(--line2);outline:0}
+.btn:hover::after{left:120%}
+.btn.primary{
+  background:linear-gradient(135deg,var(--cyan),rgba(103,232,249,.8));
+  color:#05070f;border-color:transparent;font-weight:800;
+}
+.btn.primary:hover{box-shadow:0 0 28px var(--cyan-glow)}
+.btn.violet{
+  background:linear-gradient(135deg,var(--violet),rgba(167,139,250,.8));
+  color:#05070f;border-color:transparent;font-weight:800;
+}
+.btn.violet:hover{box-shadow:0 0 28px rgba(167,139,250,.4)}
+
+/* HERO CARD */
+.hero-card{
+  border:1px solid var(--line2);
+  background:linear-gradient(160deg,rgba(103,232,249,.07),rgba(167,139,250,.04),rgba(5,7,15,.6));
+  padding:24px;backdrop-filter:blur(16px);
+  box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 1px 0 rgba(103,232,249,.1);
+}
+.card-top{
+  display:flex;justify-content:space-between;gap:20px;
+  color:var(--faint);font-size:10px;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;margin-bottom:20px;
+}
+.card-top span:last-child{color:var(--cyan)}
+.code-window{
+  border:1px solid rgba(103,232,249,.12);
+  background:rgba(0,0,0,.3);padding:16px;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-size:12px;line-height:1.9;color:rgba(240,246,255,.75);
+  position:relative;overflow:hidden;
+}
+.code-window::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+}
+.code-window .kw{color:var(--violet)}
+.code-window .fn{color:var(--cyan)}
+.code-window .st{color:var(--emerald)}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.signal{
+  border:1px solid var(--line);padding:14px 12px;
+  background:rgba(240,246,255,.03);text-align:center;
+  transition:border-color .3s,background .3s;
+}
+.signal:hover{border-color:rgba(103,232,249,.3);background:var(--cyan-dim)}
+.signal strong{display:block;font-size:28px;letter-spacing:-.04em;color:var(--cyan)}
+.signal small{color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:10px}
+
+/* ─── SECTION HEADERS ───────────────────────────────────── */
+.section-head{max-width:760px;margin-bottom:48px}
+.kicker{
+  margin:0 0 14px;font-size:11px;font-weight:700;
+  letter-spacing:.24em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+h2{
+  margin:0 0 20px;font-size:clamp(38px,6vw,88px);
+  line-height:.92;letter-spacing:-.05em;text-transform:uppercase;
+}
+.copy{color:var(--dim);font-size:18px;line-height:1.8;max-width:700px}
+.copy strong{color:var(--ink)}
+
+/* ─── ABOUT ──────────────────────────────────────────────── */
+.about-grid{
+  display:grid;grid-template-columns:minmax(0,.95fr) minmax(320px,1fr);
+  gap:48px;align-items:start;
+}
+.timeline{display:grid;gap:0}
+.timeline-item{
+  display:grid;grid-template-columns:80px 1fr;gap:20px;
+  padding:22px 0;border-top:1px solid var(--line);
+  position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.timeline-item::after{
+  content:"";position:absolute;bottom:0;left:0;height:1px;width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  transition:width .6s cubic-bezier(.22,1,.36,1);
+}
+.timeline-item:hover::after{width:100%}
+.timeline-item b{
+  color:var(--cyan);font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;padding-top:2px;
+}
+.timeline-item p{color:var(--dim);line-height:1.7;margin:0}
+
+/* ─── SKILLS ─────────────────────────────────────────────── */
+.stack{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.skill{
+  border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(240,246,255,.05),rgba(240,246,255,.02));
+  padding:24px 20px;min-height:220px;
+  transition:transform .3s,border-color .3s,background .3s,box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.skill::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  opacity:0;transition:opacity .3s;
+}
+.skill:nth-child(1)::before{background:linear-gradient(90deg,var(--cyan),transparent)}
+.skill:nth-child(2)::before{background:linear-gradient(90deg,var(--violet),transparent)}
+.skill:nth-child(3)::before{background:linear-gradient(90deg,var(--emerald),transparent)}
+.skill:nth-child(4)::before{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.skill:hover{
+  transform:translateY(-10px);
+  border-color:rgba(103,232,249,.3);
+  background:linear-gradient(160deg,rgba(103,232,249,.07),rgba(167,139,250,.04));
+  box-shadow:0 20px 60px rgba(0,0,0,.3),0 0 0 1px rgba(103,232,249,.1);
+}
+.skill:hover::before{opacity:1}
+.skill .num{
+  display:block;color:var(--faint);font-size:11px;font-weight:700;
+  letter-spacing:.18em;margin-bottom:48px;
+}
+.skill h3{font-size:22px;margin:0 0 12px;letter-spacing:-.03em}
+.skill p{color:var(--dim);line-height:1.65;margin:0;font-size:14px}
+
+/* ─── PROJECTS ───────────────────────────────────────────── */
+.project-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);
+}
+.project{
+  min-height:360px;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:24px 20px;
+  background:var(--bg);position:relative;overflow:hidden;
+  transition:background .35s;
+}
+.project::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(103,232,249,.1),rgba(167,139,250,.06),transparent 60%);
+  opacity:0;transition:opacity .4s;
+}
+.project::after{
+  content:"";position:absolute;
+  top:16px;right:16px;width:70px;height:130px;
+  background:linear-gradient(145deg,rgba(240,246,255,.45),rgba(103,232,249,.08) 55%,rgba(167,139,250,.04));
+  clip-path:polygon(50% 0,100% 28%,80% 100%,22% 90%,0 28%);
+  opacity:.5;filter:drop-shadow(0 0 20px rgba(103,232,249,.2));
+  transform:rotate(12deg);
+  transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s;
+}
+.project:hover{background:var(--bg2)}
+.project:hover::before{opacity:1}
+.project:hover::after{transform:rotate(-6deg) translateY(-14px) scale(1.1);opacity:.9}
+/* Featured project gets special styling */
+.project.featured::after{
+  width:90px;height:170px;
+  background:linear-gradient(145deg,rgba(103,232,249,.6),rgba(167,139,250,.2) 55%,rgba(52,211,153,.08));
+}
+.project small{
+  color:var(--cyan);font-size:10px;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;margin-bottom:12px;
+}
+.project.featured small{
+  background:linear-gradient(90deg,var(--cyan),var(--emerald));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.project h3{
+  font-size:24px;line-height:.98;letter-spacing:-.04em;
+  text-transform:uppercase;margin:0 0 10px;
+}
+.project p{color:var(--dim);line-height:1.6;margin:0 0 18px;font-size:13px}
+.project .proj-link{
+  color:var(--ink);font-size:11px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;
+  transition:gap .3s,color .3s;
+}
+.project:hover .proj-link{gap:12px;color:var(--cyan)}
+
+/* ─── ACHIEVEMENTS ───────────────────────────────────────── */
+.achieve-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+}
+.achieve-card{
+  border:1px solid var(--line);padding:32px 24px;
+  position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s;
+}
+.achieve-card::before{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:2px;opacity:0;
+  transition:opacity .3s;
+}
+.achieve-card:nth-child(1)::before{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.achieve-card:nth-child(2)::before{background:linear-gradient(90deg,var(--violet),var(--emerald))}
+.achieve-card:nth-child(3)::before{background:linear-gradient(90deg,var(--emerald),var(--cyan))}
+.achieve-card:nth-child(4)::before{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--emerald))}
+.achieve-card:hover{transform:translateY(-8px);border-color:rgba(103,232,249,.25)}
+.achieve-card:hover::before{opacity:1}
+.achieve-num{
+  font-size:clamp(42px,5vw,68px);font-weight:900;letter-spacing:-.05em;
+  line-height:1;margin-bottom:16px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.achieve-card h3{font-size:18px;margin:0 0 10px;letter-spacing:-.02em}
+.achieve-card p{color:var(--dim);font-size:14px;line-height:1.7;margin:0}
+
+/* ─── CONTACT ─────────────────────────────────────────────── */
+.contact-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) 400px;
+  gap:48px;align-items:end;
+}
+.contact-title{
+  font-size:clamp(52px,10vw,140px);line-height:.82;
+  letter-spacing:-.065em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--ink) 30%,var(--cyan) 70%,var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.contact-panel{
+  border:1px solid var(--line2);padding:28px;
+  background:linear-gradient(160deg,rgba(103,232,249,.06),rgba(167,139,250,.04));
+  backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(103,232,249,.1);
+}
+.contact-panel p{color:var(--dim);line-height:1.75;margin:0 0 24px;font-size:16px}
+.contact-links{display:grid;gap:10px}
+
+/* ─── FOOTER ──────────────────────────────────────────────── */
+footer{padding:0 0 28px}
+.footer-row{
+  width:min(var(--max),calc(100% - 44px));margin:auto;
+  border-top:1px solid var(--line);padding-top:20px;
+  display:flex;justify-content:space-between;gap:20px;
+  color:var(--faint);font-size:12px;letter-spacing:.1em;
+}
+.footer-row span:last-child{
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ─── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:1120px){
+  .hero-layout,.about-grid,.contact-grid{grid-template-columns:1fr}
+  .hero-layout{align-items:start}
+  .hero-card{max-width:500px}
+  .stack,.achieve-grid{grid-template-columns:repeat(2,1fr)}
+  .project-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  :root{--nav:72px}
+  .nav{width:calc(100% - 32px)}
+  .brand-text small{display:none}
+  .nav-links{display:none}
+  .hamburger{display:grid}
+  .section{min-height:auto;padding:110px 0 64px}
+  .hero-layout{min-height:auto;gap:28px}
+  h1{font-size:clamp(48px,15vw,80px)}
+  h2{font-size:clamp(36px,12vw,60px)}
+  .lead,.copy{font-size:15px}
+  .wrap{width:calc(100% - 32px)}
+  .stack,.achieve-grid,.project-grid{grid-template-columns:1fr}
+  .skill{min-height:auto}.skill .num{margin-bottom:24px}
+  .signal-grid{grid-template-columns:repeat(3,1fr)}
+  .footer-row{display:grid;gap:8px}
+  .timeline-item{grid-template-columns:1fr;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body class="locked">
+
+<div id="spbar"></div>
+
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-label"><span>Loading portfolio</span><span id="lpct">0%</span></div>
+    <div class="loader-track"><div class="loader-fill" id="lfill"></div></div>
+  </div>
+</div>
+
+<div id="world"><canvas id="monolith"></canvas></div>
+<div class="grain"></div>
+<div id="cur"></div>
+
+<header id="header">
+  <nav class="nav">
+    <a class="brand" href="#home">
+      <span class="brand-mark">AZ</span>
+      <span class="brand-text"><strong>MUHAMMAD AZHAR</strong><small>CS Student / Developer</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#contact">Contact</a>
+      <a class="gh" href="https://github.com/azhar47470" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-tools">
+      <button class="icon-btn" id="motionBtn" aria-label="Pause motion">◫</button>
+      <button class="icon-btn hamburger" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="mobile-drawer" id="drawer">
+  <a class="menu-link" href="#about">About <span>01</span></a>
+  <a class="menu-link" href="#skills">Skills <span>02</span></a>
+  <a class="menu-link" href="#projects">Projects <span>03</span></a>
+  <a class="menu-link" href="#achievements">Achievements <span>04</span></a>
+  <a class="menu-link" href="#contact">Contact <span>05</span></a>
+  <a class="menu-link" href="https://github.com/azhar47470" target="_blank">GitHub <span>↗</span></a>
+  <a class="menu-link" href="https://www.linkedin.com/in/muhammad-azhar-a1141340b" target="_blank">LinkedIn <span>↗</span></a>
+</div>
+
+<div class="rail">
+  <button data-go="home" aria-label="Home"></button>
+  <button data-go="about" aria-label="About"></button>
+  <button data-go="skills" aria-label="Skills"></button>
+  <button data-go="projects" aria-label="Projects"></button>
+  <button data-go="achievements" aria-label="Achievements"></button>
+  <button data-go="contact" aria-label="Contact"></button>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="section" id="home">
+    <div class="wrap hero-layout">
+      <div>
+        <p class="eyebrow rv d1">Pakistan / C++ / Python / Problem Solving</p>
+        <h1 class="rv d2">Muhammad <span class="stroke">Azhar</span></h1>
+        <p class="lead rv d3">First semester CS student building practical projects, learning fundamentals deeply, and turning daily practice into real programming skill.</p>
+        <div class="actions rv d4">
+          <a class="btn primary" href="#projects">Explore work</a>
+          <a class="btn violet" href="https://github.com/azhar47470" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/muhammad-azhar-a1141340b" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        </div>
+      </div>
+      <aside class="hero-card rv-r d3">
+        <div class="card-top"><span>Active build</span><span>2026</span></div>
+        <div class="code-window">
+          <div><span class="kw">const</span> focus = [<span class="st">"C++"</span>, <span class="st">"Python"</span>, <span class="st">"DSA"</span>];</div>
+          <div><span class="kw">while</span> (learning) {</div>
+          <div>&nbsp;&nbsp;<span class="fn">build</span>(project);</div>
+          <div>&nbsp;&nbsp;<span class="fn">debug</span>(mistakes);</div>
+          <div>&nbsp;&nbsp;<span class="fn">push</span>(github);</div>
+          <div>}</div>
+        </div>
+        <div class="signal-grid">
+          <div class="signal"><strong class="counter" data-target="13">0</strong><small>repos</small></div>
+          <div class="signal"><strong class="counter" data-target="57">0</strong><small>commits</small></div>
+          <div class="signal"><strong>01</strong><small>semester</small></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="wrap about-grid">
+      <div class="section-head rv-l">
+        <p class="kicker">01 / About</p>
+        <h2>Learning with momentum.</h2>
+        <p class="copy">CS student at <strong>Bahria University, Karachi</strong> focused on the parts of programming that compound: <strong>logic, clean control flow, debugging, functions, data handling, and readable code.</strong> Every project here shows I can understand a problem and finish the solution.</p>
+      </div>
+      <div class="timeline rv-r">
+        <div class="timeline-item"><b>NOW</b><p>Going deeper into C++ — OOP, arrays, pointers, file handling, and structured problem solving on HackerRank daily.</p></div>
+        <div class="timeline-item"><b>BUILT</b><p>13 projects across C++ and Python in one semester. Strongest: a full Car Workshop Management System with file persistence, billing, and 5 modules.</p></div>
+        <div class="timeline-item"><b>COMPETED</b><p>Participated in Coders Clash — Speed Programming at Bahria University. First competition, first semester.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section" id="skills">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="kicker">02 / Skills</p>
+        <h2>Foundation first. Polish next.</h2>
+        <p class="copy">Intentionally focused stack. Building strength in core areas instead of pretending to know everything.</p>
+      </div>
+      <div class="stack">
+        <article class="skill rv-s d1"><span class="num">01</span><h3>C++</h3><p>OOP, arrays, pointers, loops, structs, file handling, nested structs, and structured problem solving.</p></article>
+        <article class="skill rv-s d2"><span class="num">02</span><h3>Python</h3><p>Command-line apps, dictionaries, validation, functions, menus, and practical logic flows.</p></article>
+        <article class="skill rv-s d3"><span class="num">03</span><h3>Problem Solving</h3><p>Daily HackerRank practice, careful debugging, decomposing problems, writing step-by-step solutions.</p></article>
+        <article class="skill rv-s d4"><span class="num">04</span><h3>GitHub</h3><p>Repos, commits, project organization, public code, READMEs, and version-control habits.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="kicker">03 / Projects</p>
+        <h2>Practical builds from the learning path.</h2>
+        <p class="copy">Complete flows, clean logic, steady improvement. Each card links directly to source code.</p>
+      </div>
+      <div class="project-grid">
+        <a class="project featured rv-s d1" href="https://github.com/azhar47470/car-workshop-management-system" target="_blank" rel="noopener noreferrer">
+          <small>C++ — Featured</small><h3>Workshop System</h3>
+          <p>Full workshop management — vehicles, customers, mechanics, parts inventory, job cards, billing. File persistence across all modules.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d2" href="https://github.com/azhar47470/contact-book" target="_blank" rel="noopener noreferrer">
+          <small>Python</small><h3>Contact Book</h3>
+          <p>Full CRUD contact manager. Add, update, search, delete. Dictionary-based with duplicate detection.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d3" href="https://github.com/azhar47470/Clinic-Patient-Billing-System" target="_blank" rel="noopener noreferrer">
+          <small>C++</small><h3>Clinic Billing</h3>
+          <p>Multi-service billing system with auto discounts, repeated workflows, and nested loop logic.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d4" href="https://github.com/azhar47470/Bank-Customer-Balance-Analysis-System" target="_blank" rel="noopener noreferrer">
+          <small>C++</small><h3>Bank Analysis</h3>
+          <p>Processes customer balances, classifies accounts, calculates totals, and compares records.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d1" href="https://github.com/azhar47470/Student-Grade-Tracker" target="_blank" rel="noopener noreferrer">
+          <small>Python</small><h3>Grade Tracker</h3>
+          <p>Analyzes marks across subjects, reports highest, lowest, average, grade, and pass/fail.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d2" href="https://github.com/azhar47470/Weekly-Budget-Tracker" target="_blank" rel="noopener noreferrer">
+          <small>Python</small><h3>Budget Tracker</h3>
+          <p>Tracks daily spending across a week. Calculates totals, averages, and highest spending day.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d3" href="https://github.com/azhar47470/ATM-Machine" target="_blank" rel="noopener noreferrer">
+          <small>Python</small><h3>ATM Machine</h3>
+          <p>ATM simulation with balance checks, withdrawal handling, and insufficient funds detection.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+        <a class="project rv-s d4" href="https://github.com/azhar47470/Movie-Rating-Tracker" target="_blank" rel="noopener noreferrer">
+          <small>Python</small><h3>Movie Ratings</h3>
+          <p>Rates and analyzes movies. Finds highest/lowest rated and lists 8+ rated films.</p>
+          <span class="proj-link">Open repository ↗</span>
+        </a>
+      </div>
+      <div style="margin-top:24px;text-align:center" class="rv">
+        <a class="btn" href="https://github.com/azhar47470?tab=repositories" target="_blank" rel="noopener noreferrer">View all 13 projects on GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section class="section" id="achievements">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="kicker">04 / Achievements</p>
+        <h2>Proof of work.</h2>
+        <p class="copy">First semester. Real output. No shortcuts.</p>
+      </div>
+      <div class="achieve-grid">
+        <article class="achieve-card rv-l d1">
+          <div class="achieve-num">2025</div>
+          <h3>Coders Clash</h3>
+          <p>Competed in Speed Programming at Bahria University against students from multiple semesters. Participation certificate received.</p>
+        </article>
+        <article class="achieve-card rv-l d2">
+          <div class="achieve-num counter" data-target="13">0</div>
+          <h3>GitHub Repos</h3>
+          <p>13 repositories in 1st semester. 57+ contributions. Projects span C++ systems programming and Python application development.</p>
+        </article>
+        <article class="achieve-card rv-l d3">
+          <div class="achieve-num">30</div>
+          <h3>HackerRank</h3>
+          <p>Actively solving 30 Days of Code. Full scores on Data Types, Operators, Conditional Statements. Daily practice.</p>
+        </article>
+        <article class="achieve-card rv-l d4">
+          <div class="achieve-num">01</div>
+          <h3>Semester One</h3>
+          <p>Everything here — the projects, GitHub, competition, daily practice — built in a single semester from scratch.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section" id="contact">
+    <div class="wrap contact-grid">
+      <div class="rv-l">
+        <p class="kicker">05 / Contact</p>
+        <h2 class="contact-title">Build.<br>Push.<br>Improve.</h2>
+      </div>
+      <aside class="contact-panel rv-r">
+        <p>The work is on GitHub. The thinking is in the code. If you want to connect, collaborate, or just see what I'm building next — find me below.</p>
+        <div class="contact-links">
+          <a class="btn primary" href="https://github.com/azhar47470" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+          <a class="btn violet" href="https://www.linkedin.com/in/muhammad-azhar-a1141340b" target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-row">
+    <span>© 2026 Muhammad Azhar — Bahria University, Karachi</span>
+    <span>github.com/azhar47470</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ── REFS ──────────────────────────────────────────────
+  const canvas   = document.getElementById('monolith');
+  const ctx      = canvas.getContext('2d', {alpha:false});
+  const header   = document.getElementById('header');
+  const loader   = document.getElementById('loader');
+  const lfill    = document.getElementById('lfill');
+  const lpct     = document.getElementById('lpct');
+  const spbar    = document.getElementById('spbar');
+  const menuBtn  = document.getElementById('menuBtn');
+  const drawer   = document.getElementById('drawer');
+  const motionBtn= document.getElementById('motionBtn');
+  const curEl    = document.getElementById('cur');
+  const sectionIds = ['home','about','skills','projects','achievements','contact'];
+  const sections = sectionIds.map(id => document.getElementById(id));
+  const railBtns = [...document.querySelectorAll('.rail button')];
+  const reduce   = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── STATE ─────────────────────────────────────────────
+  let w=innerWidth, h=innerHeight, dpr=1;
+  let time=0, paused=reduce;
+  let mouse={x:.5,y:.5,tx:.5,ty:.5};
+  let shards=[], dust=[];
+  let scrollPct=0;
+  let countersTriggered=false;
+
+  // ── HELPERS ───────────────────────────────────────────
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  // ── CANVAS RESIZE ─────────────────────────────────────
+  function resize(){
+    dpr=Math.min(devicePixelRatio||1, 1.8);
+    w=innerWidth; h=innerHeight;
+    canvas.width=Math.floor(w*dpr);
+    canvas.height=Math.floor(h*dpr);
+    canvas.style.width=w+'px';
+    canvas.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildAtmosphere();
+  }
+
+  function buildAtmosphere(){
+    const sc=clamp(Math.floor(w/40),14,36);
+    const dc=clamp(Math.floor(w*h/9000),50,160);
+    shards=Array.from({length:sc},(_,i)=>({
+      x:rand(-.1*w,1.1*w), y:rand(.05*h,.95*h),
+      s:rand(24,100)*(i%6===0?1.5:1),
+      z:rand(.2,1), r:rand(-1,1), spin:rand(-.2,.2),
+      hue:[190,200,265,160][i%4]  // cyan, cyan, violet, emerald
+    }));
+    dust=Array.from({length:dc},()=>({
+      x:rand(0,w), y:rand(0,h),
+      s:rand(.4,1.6), a:rand(.1,.6), dr:rand(.1,.9)
+    }));
+  }
+
+  // ── POLYGON HELPER ─────────────────────────────────────
+  function poly(pts){
+    ctx.beginPath();
+    pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.closePath();
+  }
+
+  // ── DRAW MONOLITH ─────────────────────────────────────
+  function drawMonolith(prog){
+    const cx=w*(.55+(mouse.x-.5)*.03);
+    const cy=h*(.47+(mouse.y-.5)*.03);
+    const base=Math.min(w,h)*(w<760?.5:.6);
+    const rot=prog*Math.PI*1.4+Math.sin(time*.2)*.07;
+    const tilt=Math.sin(rot)*base*.15;
+
+    // Glow — changes color based on scroll: cyan → violet → emerald
+    const hue1=lerp(190,265,prog<.5?prog*2:0)+lerp(0,160,prog>.5?(prog-.5)*2:0);
+    const glow=ctx.createRadialGradient(cx,cy,base*.03,cx,cy,base*.85);
+    glow.addColorStop(0,`hsla(${hue1},90%,70%,.14)`);
+    glow.addColorStop(.45,`hsla(${hue1+20},80%,60%,.05)`);
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=glow; ctx.fillRect(0,0,w,h);
+
+    const top=[cx+tilt*.25, cy-base*.76];
+    const right=[cx+base*.34+tilt, cy+base*.16];
+    const bottom=[cx+tilt*.18, cy+base*.62];
+    const left=[cx-base*.32+tilt*.25, cy+base*.09];
+    const mid=[cx+tilt*.33, cy-base*.03];
+
+    const a=prog<.5?prog*2:(2-prog*2);
+    const faces=[
+      {pts:[top,right,mid], c1:`rgba(232,248,255,${.38+a*.08})`, c2:`rgba(103,232,249,.06)`},
+      {pts:[top,mid,left],  c1:`rgba(167,139,250,${.2+a*.06})`,  c2:`rgba(255,255,255,.03)`},
+      {pts:[left,mid,bottom],c1:`rgba(52,211,153,${.1+a*.04})`,  c2:`rgba(167,139,250,.04)`},
+      {pts:[mid,right,bottom],c1:`rgba(255,255,255,${.22+a*.06})`,c2:`rgba(103,232,249,.05)`}
+    ];
+    faces.forEach(face=>{
+      const g=ctx.createLinearGradient(top[0],top[1],bottom[0],bottom[1]);
+      g.addColorStop(0,face.c1); g.addColorStop(1,face.c2);
+      poly(face.pts); ctx.fillStyle=g; ctx.fill();
+      ctx.strokeStyle='rgba(232,248,255,.16)'; ctx.lineWidth=1; ctx.stroke();
+    });
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle='rgba(232,248,255,.38)'; ctx.lineWidth=1;
+    [top,right,bottom,left].forEach((p,i,arr)=>{
+      const n=arr[(i+1)%arr.length];
+      ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(n[0],n[1]); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(top[0],top[1]); ctx.lineTo(mid[0],mid[1]); ctx.lineTo(bottom[0],bottom[1]); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── DRAW SHARD ─────────────────────────────────────────
+  function drawShard(s,prog){
+    const px=(mouse.x-.5)*40*s.z;
+    const py=(mouse.y-.5)*24*s.z;
+    const x=s.x+Math.sin(time*.26+s.x)*14*s.z+px;
+    const y=((s.y-scrollY*(.03+s.z*.05))%(h+200))-100+py;
+    const sz=s.s*s.z;
+    ctx.save(); ctx.translate(x,y);
+    ctx.rotate(s.r+prog*1.5*s.spin+Math.sin(time*.16+s.y)*.05);
+    const g=ctx.createLinearGradient(-sz,-sz,sz,sz);
+    g.addColorStop(0,`hsla(${s.hue},90%,80%,.02)`);
+    g.addColorStop(.5,`hsla(${s.hue},90%,74%,.18)`);
+    g.addColorStop(1,`hsla(${s.hue+15},90%,88%,.02)`);
+    poly([[0,-sz],[sz*.44,-sz*.1],[sz*.18,sz],[-sz*.4,sz*.7],[-sz*.54,-sz*.22]]);
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle=`hsla(${s.hue},90%,82%,.14)`; ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── RENDER LOOP ────────────────────────────────────────
+  function render(){
+    if(!paused) time+=.016;
+    mouse.x=lerp(mouse.x,mouse.tx,.07);
+    mouse.y=lerp(mouse.y,mouse.ty,.07);
+    const maxS=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const prog=clamp(scrollY/maxS,0,1);
+    scrollPct=prog;
+
+    ctx.fillStyle='#05070f'; ctx.fillRect(0,0,w,h);
+
+    // Dynamic background gradient changes with scroll
+    const bgHue=lerp(200,260,prog);
+    const bg=ctx.createRadialGradient(w*.5,h*.22,0,w*.5,h*.22,Math.max(w,h)*.8);
+    bg.addColorStop(0,`hsla(${bgHue},90%,60%,.09)`);
+    bg.addColorStop(.4,`hsla(${bgHue+20},80%,50%,.03)`);
+    bg.addColorStop(1,'rgba(5,7,15,0)');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+
+    dust.forEach(d=>{
+      const dy=(d.y+scrollY*.022*d.dr)%h;
+      const tw=paused?1:.65+Math.sin(time*2+d.x)*.35;
+      ctx.fillStyle=`rgba(240,246,255,${d.a*tw})`;
+      ctx.fillRect(d.x+(mouse.x-.5)*8*d.dr,dy,d.s,d.s);
+    });
+    shards.forEach(s=>drawShard(s,prog));
+    drawMonolith(prog);
+    requestAnimationFrame(render);
+  }
+
+  // ── SCROLL PROGRESS BAR ────────────────────────────────
+  function updateScrollBar(){
+    const maxS=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const p=clamp(scrollY/maxS,0,1)*100;
+    spbar.style.width=p+'%';
+  }
+
+  // ── ACTIVE SECTION / RAIL ──────────────────────────────
+  function updateState(){
+    header.classList.toggle('scrolled',scrollY>24);
+    updateScrollBar();
+    let active=0;
+    sections.forEach((s,i)=>{
+      if(!s) return;
+      const box=s.getBoundingClientRect();
+      if(box.top<innerHeight*.5&&box.bottom>innerHeight*.25) active=i;
+    });
+    railBtns.forEach((b,i)=>b.classList.toggle('active',i===active));
+  }
+
+  // ── INTERSECTION OBSERVER — REVEAL ANIMATIONS ──────────
+  const rvObserver=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        // Trigger counters when hero card is visible
+        if(e.target.closest('#home') && !countersTriggered){
+          countersTriggered=true;
+          animateCounters();
+        }
+      }
+    });
+  },{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+
+  document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-s').forEach(el=>{
+    // Hero elements animate immediately
+    if(el.closest('#home')){
+      setTimeout(()=>el.classList.add('in'), 800+parseInt(el.className.match(/d(\d)/)?.[1]||'0')*80);
+    } else {
+      rvObserver.observe(el);
+    }
+  });
+
+  // ── COUNTER ANIMATION ──────────────────────────────────
+  function animateCounters(){
+    document.querySelectorAll('.counter').forEach(el=>{
+      const target=parseInt(el.dataset.target);
+      let current=0;
+      const duration=1200;
+      const step=target/60;
+      const ease=t=>t<.5?2*t*t:(4-2*t)*t-1;
+      const start=performance.now();
+      function tick(now){
+        const elapsed=now-start;
+        const t=clamp(elapsed/duration,0,1);
+        current=Math.round(ease(t)*target);
+        el.textContent=current;
+        if(t<1) requestAnimationFrame(tick);
+        else el.textContent=target;
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Also trigger counters when achievements section comes into view
+  const achieveSection=document.getElementById('achievements');
+  if(achieveSection){
+    const aObserver=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting){
+        achieveSection.querySelectorAll('.counter').forEach(el=>{
+          const target=parseInt(el.dataset.target);
+          if(!target) return;
+          let current=0;
+          const start=performance.now();
+          function tick(now){
+            const t=clamp((now-start)/1000,0,1);
+            current=Math.round(t*t*(3-2*t)*target);
+            el.textContent=current;
+            if(t<1) requestAnimationFrame(tick);
+            else el.textContent=target;
+          }
+          requestAnimationFrame(tick);
+        });
+        aObserver.disconnect();
+      }
+    },{threshold:.2});
+    aObserver.observe(achieveSection);
+  }
+
+  // ── HORIZONTAL PARALLAX on project cards ──────────────
+  const projCards=[...document.querySelectorAll('.project')];
+  function updateParallax(){
+    projCards.forEach((card,i)=>{
+      const box=card.getBoundingClientRect();
+      const center=(box.top+box.bottom)/2-innerHeight/2;
+      const pct=clamp(center/innerHeight,-.5,.5);
+      card.style.setProperty('--py',`${pct*12}px`);
+      card.querySelector('::after');// just reference
+    });
+  }
+
+  // ── CURSOR ─────────────────────────────────────────────
+  addEventListener('pointermove',e=>{
+    mouse.tx=e.clientX/innerWidth;
+    mouse.ty=e.clientY/innerHeight;
+    curEl.style.left=e.clientX+'px';
+    curEl.style.top=e.clientY+'px';
+  },{passive:true});
+
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>curEl.classList.add('hot'));
+    el.addEventListener('mouseleave',()=>curEl.classList.remove('hot'));
+  });
+
+  // ── MENU ──────────────────────────────────────────────
+  menuBtn.addEventListener('click',()=>{
+    const open=drawer.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded',String(open));
+    menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
+  });
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    drawer.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded','false');
+    menuBtn.setAttribute('aria-label','Open menu');
+  }));
+
+  // ── MOTION TOGGLE ─────────────────────────────────────
+  motionBtn.addEventListener('click',()=>{
+    paused=!paused;
+    motionBtn.textContent=paused?'▶':'◫';
+    motionBtn.setAttribute('aria-label',paused?'Resume motion':'Pause motion');
+  });
+
+  // ── RAIL NAVIGATION ───────────────────────────────────
+  railBtns.forEach(btn=>btn.addEventListener('click',()=>{
+    document.getElementById(btn.dataset.go)?.scrollIntoView({behavior:paused?'auto':'smooth'});
+  }));
+
+  // ── EVENTS ────────────────────────────────────────────
+  addEventListener('resize',resize);
+  addEventListener('scroll',()=>{updateState();updateParallax();},{passive:true});
+
+  // ── LOADER ────────────────────────────────────────────
+  let n=0;
+  const boot=setInterval(()=>{
+    n=Math.min(100,n+7+Math.random()*13);
+    lfill.style.width=n+'%';
+    lpct.textContent=Math.round(n)+'%';
+    if(n>=100){
+      clearInterval(boot);
+      setTimeout(()=>{
+        loader.classList.add('done');
+        document.body.classList.remove('locked');
+        animateCounters();
+      },250);
+    }
+  },50);
+
+  // ── INIT ──────────────────────────────────────────────
+  resize();
+  updateState();
+  render();
+})();
+</script>
+</body>
+</html>
